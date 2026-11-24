@@ -49,7 +49,7 @@ Mbunye ọ bụla na-enye ụdị nkọwa nke ya na `/openapi.yaml`, nke a na-em
 
 ---
 
-## Mmecha Mkparịta ụka
+## Mkparịta ụka emecha
 
 ```bash
 POST /v1/chat/completions
@@ -65,35 +65,34 @@ Content-Type: application/json
 }
 ```
 
-### Headers Omenala
+### nkụnye eji isi mee
 
-| Isiokwu                  | Ntụziaka  | Nkọwa                                                                                                                                                                                                                      |
-| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `X-OmniRoute-No-Cache`   | Arịrịọ    | Tọọ ya ka ọ bụrụ `true` iji gafee cache                                                                                                                                                                                    |
-| `x-omniroute-no-memory`  | Arịrịọ    | Tọọ ya ka ọ bụrụ `true` iji hapụ itinye memory + skills maka arịrịọ a (ọ na-egosipụta no-cache; na-ezere mmefu token/cost nke oku ọ bụla)                                                                                  |
-| `X-OmniRoute-Progress`   | Arịrịọ    | Tọọ ya ka ọ bụrụ `true` maka ihe omume ọganihu                                                                                                                                                                             |
-| `X-Session-Id`           | Arịrịọ    | Igodo nnọkọ na-adịgide adịgide maka njikọ nnọkọ mpụga                                                                                                                                                                      |
-| `x_session_id`           | Arịrịọ    | A na-anabatakwa ụdị underscore (HTTP ozugbo)                                                                                                                                                                               |
-| `X-OmniRoute-Session-Id` | Arịrịọ    | Akara nnọkọ/mkparịta ụka onye na-akpọ nyere (ọ na-enyekwa memory). Mgbe ọ dị, a na-echekwa ya n’enweghị mgbanwe na `call_logs.session_tag` maka ịkekọrịta ọnụ ahịa kwa nnọkọ (#8249) — a naghị emepụta ya mgbe ọ na-adịghị |
-| `Idempotency-Key`        | Arịrịọ    | Igodo nchọpụta oyiri (oge nkeji 5)                                                                                                                                                                                         |
-| `X-Request-Id`           | Arịrịọ    | Igodo nchọpụta oyiri ọzọ                                                                                                                                                                                                   |
-| `x-omniroute-connection` | Arịrịọ    | Kpọchie arịrịọ otu-model na njikọ onye na-eweta ọrụ (akaụntụ) otu site na id ya — lee [Ịkpọchi akaụntụ kwa arịrịọ](#account-pinning-per-request)                                                                           |
-| `X-OmniRoute-Cache`      | Nzaghachi | `HIT` ma ọ bụ `MISS` (na-abụghị streaming)                                                                                                                                                                                 |
-| `X-OmniRoute-Idempotent` | Nzaghachi | `true` ma ọ bụrụ na achọpụtara oyiri                                                                                                                                                                                       |
-| `X-OmniRoute-Progress`   | Nzaghachi | `enabled` ma ọ bụrụ na nlekota ọganihu dị                                                                                                                                                                                  |
-| `X-OmniRoute-Session-Id` | Nzaghachi | ID nnọkọ dị irè nke OmniRoute jiri                                                                                                                                                                                         |
-| `X-OmniRoute-Request-Id` | Nzaghachi | ID njikọ nke arịrịọ (mgbe a maara ya)                                                                                                                                                                                      |
-| `X-OmniRoute-Version`    | Nzaghachi | Ụdị build OmniRoute (ọ na-adị mgbe niile)                                                                                                                                                                                  |
-| `X-OmniRoute-Cost-Saved` | Nzaghachi | USD nke cache zọpụtara na `HIT` (naanị cache hits)                                                                                                                                                                         |
-| `X-OmniRoute-Decision`   | Nzaghachi | Ndekọ routing: `strategy=<name>; provider=<alias>; latency_ms=<n>` (`<name>` bụ atụmatụ combo, ma ọ bụ `single` maka arịrịọ na-abụghị combo) — ọ na-adị mgbe niile na nzaghachi mmecha                                     |
+| nkụnye eji isi mee       | Ntuziaka  | Nkọwa                                                                                                                                                                                                                                                                                                                     |
+| ------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `X-OmniRoute-No-Cache`   | Arịrịọ    | Tọọ `true` ka ịgafe cache                                                                                                                                                                                                                                                                                                 |
+| `x-omniroute-no-memory`  | Arịrịọ    | Tọọ `true` ka ịwụpụ ịgba ọgwụ + ikike maka arịrịọ a (mirror no-cache; na-ezere oku token/cost ọ bụla)                                                                                                                                                                                                                     |
+| `x-omniroute-no-log`     | Arịrịọ    | Tọọ `true` ka ịhapụ request/response akwụ ụgwọ na ndekọ oku maka arịrịọ ntinye aka (ụzọ niile nke ezinụlọ nkata: Mmecha nkata, nzaghachi, ozi, mmecha, Gemini). A ka na-edekọ stampụ oge, ụdị, ọkwa, ogologo oge na ọnụọgụ akara. Jikọta na `x-omniroute-no-memory` na `x-omniroute-no-cache` maka nwepu ọdịnaya zuru oke |
+| `X-OmniRoute-Progress`   | Arịrịọ    | Tọọ `true` maka mmemme agamnihu                                                                                                                                                                                                                                                                                           |
+| `X-Session-Id`           | Arịrịọ    | Igodo nnọkọ nnyapade maka mmekọ nnọkọ mpụga                                                                                                                                                                                                                                                                               |
+| `x_session_id`           | Arịrịọ    | A nabatakwara ụdị akara ngosi ( HTTP kpọmkwem)                                                                                                                                                                                                                                                                            |
+| `X-OmniRoute-Session-Id` | Arịrịọ    | mkpado session/conversation nke onye ọkpụkpọ wetara (na-enyekwa ebe nchekwa nri). Mgbe ọ dị ugbu a, nọgidere na-ekwu okwu na `call_logs.session_tag` maka nrụpụta ọnụ ahịa nke otu nnọkọ (#8249) — ewepụtabeghị mgbe ọ na-anọghị ya.                                                                                      |
+| `Idempotency-Key`        | Arịrịọ    | Igodo wepụrụ (mpio 5s)                                                                                                                                                                                                                                                                                                    |
+| `X-Request-Id`           | Arịrịọ    | Igodo mwepu ọzọ                                                                                                                                                                                                                                                                                                           |
+| `x-omniroute-connection` | Arịrịọ    | Tinye arịrịọ otu ụdị n'otu njikọ (akaụntụ) nke ndị na-eweta ya site na id — hụ [ntinye akaụntụ kwa arịrịọ](#account-pinning-per-request)                                                                                                                                                                                  |
+| `X-OmniRoute-Cache`      | Nzaghachi | `HIT` ma ọ bụ `MISS` (na-abụghị nkwanye)                                                                                                                                                                                                                                                                                  |
+| `X-OmniRoute-Idempotent` | Nzaghachi | `true` ma ọ bụrụ na ewepụtara ya                                                                                                                                                                                                                                                                                          |
+| `X-OmniRoute-Progress`   | Nzaghachi | `enabled` ma ọ bụrụ na ọ na-aga n'ihu na nsochi                                                                                                                                                                                                                                                                           |
+| `X-OmniRoute-Session-Id` | Nzaghachi | Oge ID dị irè nke OmniRoute na-eji                                                                                                                                                                                                                                                                                        |
+| `X-OmniRoute-Request-Id` | Nzaghachi | Rịọ njirimara njikọ (mgbe mara)                                                                                                                                                                                                                                                                                           |
+| `X-OmniRoute-Version`    | Nzaghachi | ụdị wuo OmniRoute (na-adị mgbe niile)                                                                                                                                                                                                                                                                                     |
+| `X-OmniRoute-Cost-Saved` | Nzaghachi | USD zere cache na HIT (naanị cache kụrụ)                                                                                                                                                                                                                                                                                  |
+| `X-OmniRoute-Decision`   | Nzaghachi | Ntugharị ụzọ: `strategy=<name>; provider=<alias>; latency_ms=<n>` (`<name>` bụ atụmatụ ngwakọta, ma ọ bụ `single` maka arịrịọ na-abụghị ngwakọta) — na-apụta mgbe niile na nzaghachi mmecha.                                                                                                                              |
 
-> Ihe ndetu Nginx: ọ bụrụ na ị dabere na headers nwere underscore (dịka `x_session_id`), mee ka `underscores_in_headers on;` rụọ ọrụ.
+> Nginx ndetu: ọ bụrụ na ị dabere na isi nkụnye eji isi mee (dịka ọmụmaatụ `x_session_id`), mee ka `underscores_in_headers on;`.
 
-#### Ịkpọchi akaụntụ kwa arịrịọ
+#### Ntinye akaụntụ kwa arịrịọ
 
-Mgbe onye na-eweta ọrụ nwere njikọ dị iche iche (akaụntụ ma ọ bụ igodo), OmniRoute na-ahọrọkarị otu
-site na atụmatụ nhọrọ akaụntụ ya. Arịrịọ nwere ike kama kpọchie otu njikọ kpọmkwem
-site na header `x-omniroute-connection`:
+Mgbe onye na-eweta ya nwere ọtụtụ njikọ (akaụntụ ma ọ bụ igodo), OmniRoute na-ahọrọkarị otu site na atụmatụ nhọrọ akaụntụ ya. Arịrịọ nwere ike tinye otu njikọ na nkụnye eji isi mee `x-omniroute-connection` :
 
 ```bash
 curl http://localhost:20128/v1/chat/completions \
@@ -103,24 +102,13 @@ curl http://localhost:20128/v1/chat/completions \
   -d '{"model": "codex/gpt-5.5", "messages": [{"role": "user", "content": "hi"}]}'
 ```
 
-- **Ebe a ga-achọta id ahụ.** Mepee peeji onye na-eweta ọrụ na dashboard
-  (**Dashboard → Providers → <provider>**) wee pịa ibe id `xxxxxxxx…` dị n'ahịrị njikọ
-  — ọ na-edepụta njikọ id zuru ezu.
-- **Arịrịọ ndị na-akwado ya.** Arịrịọ otu-model (`provider/model`) na
-  `/v1/chat/completions`, `/v1/messages` na `/v1/responses`. Ngwakọta anaghị asọpụrụ header ahụ: tinye
-  akaụntụ maka nzọụkwụ ngwakọta ọ bụla site na njikọ nke nzọụkwụ ahụ n'onwe ya.
-- **Pin ahụ bụ iwu siri ike, ọ bụghị mmasị.** A na-eji naanị njikọ a tinyere pin. Ọdịda
-  n'ime arịrịọ ahụ na-edekọ oge ezumike nke akaụntụ ahụ, mana ọ naghị atụgharị gaa na
-  akaụntụ nwanne nke otu onye na-eweta ọrụ ahụ.
-- **Cooldown na quota na-ahapụ pin ahụ.** Mgbe njikọ a tinyere pin nọ na cooldown,
-  quota agwụla ma ọ bụ amachibidoro ya site na iwu quota, arịrịọ ndị sochirinụ na-alaghachi na njikọ
-  ndị ọzọ nke onye na-eweta ọrụ ahụ, kpọmkwem dịka okporo ụzọ na-enweghị pin.
-- **Id ndị a na-amaghị ma ọ bụ ndị nwere nkwarụ na-ada.** Id na-adịghị n'ime ọdọ mmiri na-arụ ọrụ nke onye na-eweta ọrụ ahụ (ehichapụla ya,
-  kwụsịrị ya, ma ọ bụ ọ bụ nke onye na-eweta ọrụ ọzọ) na-ahapụghị akaụntụ kwesịrị ekwesị, ya mere arịrịọ ahụ
-  na-ada kama izipu ya na ebe ọzọ n'enweghị ọkwa.
+- **Ebe ịchọta id.** Mepee ibe ndị na-eweta na dashboard (** Dashboard → Ndị na-enye → <provider>** ) wee pịa mgbawa `xxxxxxxx…` id n'ahịrị njikọ — ọ na-eṅomi id njikọ zuru ezu.
+- **Nke arịrịọ na-asọpụrụ ya.** Arịrịọ otu ụdị (`provider/model`) na `/v1/chat/completions`, `/v1/messages` na `/v1/responses`. Combos na-eleghara nkụnye eji isi mee: kpanye akaụntụ n'otu nzọụkwụ site na njikọ nke ya kama.
+- **Ntụtụ siri ike, ọ bụghị mmasị.** A na-eji njikọ pinned naanị. Ọdịda dị n'ime arịrịọ ahụ na-edekọ oyi nke akaụntụ ahụ mana ọ na-eme ya** ọ bụghị** tụgharịa gaa na akaụntụ nwanne nke otu onye na-eweta ya.
+- **Jụụ na oke hapụ pin.** Ọ bụ ezie na njikọ pinned na-ajụ oyi, oke agwụla ma ọ bụ gbochie ya site na amụma oke, arịrịọ emechara na-adaghachi na njikọ ndị ọzọ nke ndị na-eweta ya, dịka okporo ụzọ enweghị atụ.
+- **ID amaghị ama ma ọ bụ enweghị nkwarụ dara.** Ihe id nke na-anọghị na ọdọ mmiri nke onye na-eweta ya (ehichapụ, gbanyụọ, ma ọ bụ bụrụ nke onye na-eweta ọrụ ọzọ) anaghị ahapụ akaụntụ ọ bụla tozuru oke, yabụ arịrịọ a daa kama ịgagharị n'obere ebe ọzọ.
 
-Claude Code na-eziga headers omenala site na `ANTHROPIC_CUSTOM_HEADERS`. Tinye ya n'ime ngọngọ `env`
-nke `~/.claude/settings.json`, ma ọ bụ n'ime ` .claude/settings.json` nke ọkwa ọrụ iji tinye akaụntụ dị iche maka ọrụ ọ bụla:
+Koodu Claude na-eziga nkụnye eji isi mee site na `ANTHROPIC_CUSTOM_HEADERS`. Tinye ya na ngọngọ `env` nke `~/.claude/settings.json`, ma ọ bụ n'ọkwa ngo `.claude/settings.json` iji tinye akaụntụ dị iche n'otu ọrụ:
 
 ```jsonc
 {
@@ -132,12 +120,11 @@ nke `~/.claude/settings.json`, ma ọ bụ n'ime ` .claude/settings.json` nke �
 }
 ```
 
-Isi mmalite: `src/sse/handlers/chat.ts` (ọgụgụ header), `src/sse/services/auth.ts` na
-`src/sse/services/sessionAffinityPin.ts` (mwepụta pin na nlele na-adịghị n'ọdọ mmiri).
+Isi mmalite: `src/sse/handlers/chat.ts` (gụọ nkụnye eji isi mee), `src/sse/services/auth.ts` na `src/sse/services/sessionAffinityPin.ts` (ntọhapụ pin na nlele na-efu site na ọdọ mmiri).
 
-> **Cost telemetry headers:** nzaghachi ịga nke ọma na-abụghị nke streaming nwekwara `X-OmniRoute-*` cost-telemetry set — `X-OmniRoute-Response-Cost` (USD, ọnụọgụ ntụpọ 10 a kapịrị ọnụ; `0.0000000000` maka nke efu/enweghị ọnụahịa), `X-OmniRoute-Tokens-In` / `X-OmniRoute-Tokens-Out`, `X-OmniRoute-Model`, `X-OmniRoute-Provider`, `X-OmniRoute-Latency-Ms`, `X-OmniRoute-Cache-Hit`, na `X-OmniRoute-Fallback-Attempts` (naanị mgbe > 0), tinyere `X-OmniRoute-Request-Id` na `X-OmniRoute-Version`. A na-emepụta ndị a site na chat completions, `/v1/responses`, `/v1/messages`, **na media endpoints** — `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/rerank`, `/v1/videos/generations`, `/v1/music/generations`, na `/v1/moderations` (ọnụahịa na-adị mgbe niile `0`). A na-agbakọ ọnụahịa media dịka ụdị media ọ bụla si dị (kwa onyonyo, kwa sekọnd, kwa mkpụrụedemede, kwa search-unit) mgbe ọnụahịa dị, ma ọ bụghị ya `0` (fail-open).
+> **nkụnye eji isi mee telemetry ọnụ:** Nzaghachi ihe ịga nke ọma na-abụghị nkwanye na-ebu `X-OmniRoute-*` cost-telemetry set — `X-OmniRoute-Response-Cost` (USD, decimal 10 edozi; `0.0000000000` maka free/unpriced), `X-OmniRoute-Tokens-In` / `X-OmniRoute-Tokens-Out`, `X-OmniRoute-Model`, `X-OmniRoute-Provider`, `X-OmniRoute-Latency-Ms`, `X-OmniRoute-Cache-Hit`, na `X-OmniRoute-Fallback-Attempts` (naanị mgbe > 0), gbakwunyere `X-OmniRoute-Request-Id` na `X-OmniRoute-Version`. A na-ewepụta ihe ndị a site na mmecha nkata, `/v1/responses`, `/v1/messages`,** na njedebe mgbasa ozi** — `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/rerank`, `/v1/videos/generations`, `/v1/music/generations`, na `/v1/moderations` (na-eri `0` mgbe niile). A na-agbakọ ọnụ ahịa mgbasa ozi n'otu ụdị (otu-onyinyo, kwa nke abụọ, otu agwa, kwa nkeji ọchụchọ) mgbe ọnụahịa dị, ma ọ bụghị `0` (ọdịda-emeghe).
 
-> **Semantic cache HIT cost semantics:** na semantic-cache HIT (`X-OmniRoute-Cache-Hit: true`) anaghị akpọ upstream, ya mere `X-OmniRoute-Response-Cost` bụ `0.0000000000` (ọnụahịa **incremental** nke inye HIT ahụ). A na-akọ ọnụahịa mbụ/ọnụahịa a gaara enwe iche na `X-OmniRoute-Cost-Saved`. Ndị na-eji data ịgba ụgwọ kwesịrị ịchịkọta `X-OmniRoute-Response-Cost` (HIT anaghị eri ihe ọ bụla); analytics cache nwere ike ịchịkọta `X-OmniRoute-Cost-Saved`.
+> **Nkọwapụta ọnụ ahịa cache-kụrụ:** na semantic-cache HIT (`X-OmniRoute-Cache-Hit: true`) ọ dịghị oku elu elu a na-akpọ, ya mere `X-OmniRoute-Response-Cost` bụ `0.0000000000` (nke ahụ.** mmụba** ego nke ijere hit). A na-akọ ọnụ ahịa original/would-have-been iche na `X-OmniRoute-Cost-Saved`. Ndị na-eri ụgwọ ịgba ụgwọ kwesịrị nchikota `X-OmniRoute-Response-Cost` (hits anaghị efu ihe ọ bụla); Nchịkọta cache nwere ike chịkọta `X-OmniRoute-Cost-Saved`.
 
 ## Mgbazinye Oge-Nnọkọ Njikwa Pụrụ Iche
 
@@ -344,6 +331,8 @@ Ndị na-enye ndị dịnụ gụnyere OpenAI (GPT Image 2), xAI (Grok Image), T
 
 `n` weghachiri onyonyo `n` na `data[]`. Ndị na-enye ndị API elu na-eweghachite otu onyonyo kwa oku (Black Forest Labs, Stability AI, Leonardo, Ideogram, Haiper, Hyperbolic, Magnific/Freepik, NVIDIA NIM, Cloudflare Workers AI) nweta `n` iche iche oku elu, na kacha 4 na ụgbọ elu. A na-ewepụ `seed` a kapịrị ọnụ site na ndeksi oku (`seed`, `seed + 1`,…), yabụ onyonyo ndị a dị iche mana ka enwere ike imepụtagharị ya. `n` bụ capped na 10. Arịrịọ na-ada n'ozuzu ma ọ bụrụ na oku ọ bụla daa. Ndepụta nke usoro fan-out bụ `SINGLE_IMAGE_FANOUT_FORMATS` na `open-sse/handlers/imageGeneration/fanOut.ts`.
 
+Ụdị onyonyo Codex GPT (`codex/gpt-image-*`) weghachi naanị PNG : mgbago elu na-aza `200` na PNG bytes ọbụlagodi mgbe achọrọ `jpeg` ma ọ bụ `webp`. Ajụjụ ya na `output_format` ọ bụla ọzọ (`webp`, `jpeg`, ...) na HTTP 400 kama ịbụ onye a na-eleghara anya na nzuzo; hapụ ya ma ọ bụ zipu `png`. anaghi ebupu `output_compression`.
+
 ZenMux jikwa njikọ igodo API dị ugbu a wee nabata `zenmux/` ma ọ bụ `zm/` prefixes:
 
 - `zenmux/openai/gpt-image-2` na-eji ZenMux's OpenAI Images API. Nhọrọ gụnyere `size`, `quality`, `n`, `output_format`, `output_compression`, `background`, na `response_format`.
@@ -361,7 +350,7 @@ GET /v1/images/generations
 
 ---
 
-## OCR Akwụkwọ
+## Akwụkwọ OCR
 
 ```bash
 POST /v1/ocr
@@ -377,17 +366,15 @@ Content-Type: application/json
 }
 ```
 
-`model` na-ahọrọ onye na-enye OCR site na prefix `provider/model`; id model na-enweghị prefix (dịka
-`mistral-ocr-latest`) na-enweta onye na-enye ya edebanyere aha, ma `model` a hapụrụ na-eji
-Mistral (`mistral-ocr-latest`) na ndabara. Ndị na-enye ọrụ edebanyere aha (`open-sse/config/ocrRegistry.ts`):
+`model` na-ahọpụta onye na-eweta OCR site na prefix `provider/model` ; Id ụdị efu (dịka `mistral-ocr-latest`) na-ekpebi ndị na-eweta ya edebanyere aha, yana `model` ewepụrụ na-adabara Mistral (`mistral-ocr-latest`). Ndị na-eweta aha (`open-sse/config/ocrRegistry.ts`):
 
-| ID onye na-enye ọrụ           | ID model             | Uru `model`                                                 | Ihe ndetu                                                                                                   |
-| ----------------------------- | -------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `mistral`                     | `mistral-ocr-latest` | `mistral/mistral-ocr-latest` (ma ọ bụ `mistral-ocr-latest`) | Synchronous — a na-eweghachi nzaghachi ahụ ozugbo site n'otu oku upstream.                                  |
-| `azure-document-intelligence` | `prebuilt-read`      | `azure-document-intelligence/prebuilt-read`                 | Upstream asynchronous (`analyze` + poll) — lee n'okpuru.                                                    |
-| `vertex-deepseek-ocr`         | `deepseek-ocr-maas`  | `vertex-deepseek-ocr/deepseek-ocr-maas`                     | Synchronous, site na endpoint onye mmekọ Vertex AI `openapi/chat/completions` — lee n'okpuru maka auth/URL. |
+| Id onye na-eweta              | Id nlereanya                                      | `model`                                                         | Ihe ndetu                                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mistral`                     | `mistral-ocr-latest`                              | `mistral/mistral-ocr-latest` (ma ọ bụ efu `mistral-ocr-latest`) | Mekọrịta — nzaghachi a na-eweghachite ozugbo site na otu oku elu.                                                                                                                                       |
+| `azure-document-intelligence` | `prebuilt-read`                                   | `azure-document-intelligence/prebuilt-read`                     | Asynchronous elu iyi (`analyze` + poll) — lee n'okpuru.                                                                                                                                                 |
+| `vertex-deepseek-ocr`         | nke ejiri onwe ya (enweghị ụdị arụnyere n'ime ya) | `vertex-deepseek-ocr/<your-deployed-model-id>`                  | Mmekọrịta, site na Vertex AI Model Garden DeepSeek-OCR endpoint (`openapi/chat/completions` udi); Google lara ezumike nka `deepseek-ocr-maas` ejirila na 2026-10-21 (#20423), nke mere id weghachi 400. |
 
-Ndị na-enye ọrụ atọ ahụ niile na-azaghachi n'ime body yiri nke Mistral:
+Ndị na-enye atọ niile na-azaghachi n'otu ahụ yiri Mistral:
 
 ```json
 {
@@ -397,27 +384,13 @@ Ndị na-enye ọrụ atọ ahụ niile na-azaghachi n'ime body yiri nke Mistral
 }
 ```
 
-### Usoro poll nke Azure Document Intelligence
+### Ntuli aka nghoputa nke Azure Document
 
-API `analyze` nke Azure Document Intelligence bụ asynchronous: arịrịọ mbụ na-eweghachi
-header `Operation-Location` kama body, a ga-agbarịrị poll maka nsonaazụ ya. Handler ahụ
-(`open-sse/handlers/ocr.ts`) na-eme poll URL ahụ kwa sekọnd maka mbọ ruru 30, na-akwụsị ozugbo (ọ naghị
-aga n'ihu na poll) ma ọ bụrụ na nzaghachi poll abụghị `ok` ma ọ bụ ọkwa ya bụ `"failed"`, ma na-eweghachi `504` ma ọ bụrụ na ọrụ ahụ ka na-agba ọsọ mgbe mmefu mbọ gwụchara. A na-ahazi nzaghachi Azure ikpeazụ
-ka ọ bụrụ otu ọdịdị `pages`/`markdown` nke Mistral na-eji tupu e nyeghachi ya
-onye kpọrọ ya, ya mere koodu onye ahịa ekwesịghị ime nhazi pụrụ iche dabere na onye na-enye ọrụ.
+Azure Document Intelligence's `analyze` API bụ asynchronous: arịrịọ mbụ na-eweghachite nkụnye eji isi mee `Operation-Location` kama ịbụ anụ ahụ, yana nsonaazụ ya ga-enwerịrị ntuli aka. Onye njikwa (`open-sse/handlers/ocr.ts`) ntuli aka nke URL kwa sekọnd ruo ihe ruru 30, na-ada ngwa ngwa (anaghị anọgide na-eme ntuli aka) na nzaghachi ntuli aka na-abụghị `ok` ma ọ bụ ọkwa `"failed"`, wee weghachi `504` ma ọ bụrụ na ọrụ ahụ ka na-aga n'ihu mgbe mmefu ego gwụchara. A na-ahazi nzaghachi Azure ikpeazụ ka ọ bụrụ otu ụdị `pages`/`markdown` nke Mistral na-eji tupu eweghachi ya na onye na-akpọ ya, yabụ koodu ndị ahịa adịghị mkpa ka onye na-eweta ya pụrụ iche.
 
-### Nyocha auth na endpoint Vertex AI DeepSeek OCR
+### Vertex AI DeepSeek OCR nyocha na mkpebi njedebe
 
-`vertex-deepseek-ocr` na-eji otu njirimara Vertex AI nke OmniRoute na-akwado maka
-okporo ụzọ chat/image (`open-sse/executors/vertex.ts`): API key nke njikọ ahụ bụ ma ọ bụ
-nzere Service Account JSON (a na-agbanwe ya ka ọ bụrụ OAuth access token dị mkpirikpi site na usoro JWT-bearer)
-ma ọ bụ OAuth access token e mepụtara tupu oge eruo nke a na-eji dịka ọ dị. A na-ewu URL endpoint upstream site na endpoint onye mmekọ
-Vertex zuru ụwa ọnụ `openapi/chat/completions`, site na project na
-region nke njikọ ahụ — `providerSpecificData.project`/`providerSpecificData.region` doro anya na-emeri mgbe niile;
-ma ọ bụghị ya, a na-enweta project site na `project_id` nke Service Account JSON, region
-a na-eji na ndabara bụ `us-central1`. Mkpebi abụọ ahụ na-eme na `open-sse/handlers/ocr.ts`
-(`resolveVertexOcrAccessToken`, `resolveVertexOcrBaseUrl`), nke
-`src/app/api/v1/ocr/route.ts` na-eji tupu o zipụ ya na `handleOcr`.
+`vertex-deepseek-ocr` na-ejikwa otu Vertex AI nyocha OmniRoute akwadolarị maka okporo ụzọ chat/image (`open-sse/executors/vertex.ts`): igodo API njikọ bụ nzere JSON Akaụntụ Ọrụ (gbanwere maka akara ohere OAuth dị mkpụmkpụ site na ọsọ JWT-ebu) ma ọ bụ akara ohere OAuth etinyegoro nke ejiri dị ka. Ebe njedebe URL dị elu bụ njedebe njedebe onye mmekọ `openapi/chat/completions` nke Vertex, nke e wuru site na ọrụ njikọ yana mpaghara — `providerSpecificData.project`/`providerSpecificData.region` doro anya na-emeri mgbe niile; ma ọ bụghị ya, a na-enweta ọrụ ahụ site na Akaụntụ Ọrụ JSON's `project_id` na mpaghara ahụ dara na `us-central1`. Mkpebi abụọ a na-eme na `open-sse/handlers/ocr.ts` (`resolveVertexOcrAccessToken`, `resolveVertexOcrBaseUrl`), nke `src/app/api/v1/ocr/route.ts` na-eri tupu iziga `handleOcr`.
 
 ---
 

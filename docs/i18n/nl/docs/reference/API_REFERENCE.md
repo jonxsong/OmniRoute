@@ -49,7 +49,7 @@ Elke implementatie biedt een eigen exemplaar van de specificatie op `/openapi.ya
 
 ---
 
-## Chatvoltooiingen
+## Chat-voltooiingen
 
 ```bash
 POST /v1/chat/completions
@@ -65,35 +65,34 @@ Content-Type: application/json
 }
 ```
 
-### Aangepaste headers
+### Aangepaste kopteksten
 
-| Header                   | Richting | Beschrijving                                                                                                                                                                                                                                  |
-| ------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `X-OmniRoute-No-Cache`   | Verzoek  | Instellen op `true` om de cache te omzeilen                                                                                                                                                                                                   |
-| `x-omniroute-no-memory`  | Verzoek  | Instellen op `true` om het injecteren van geheugen + vaardigheden voor dit verzoek over te slaan (spiegelt no-cache; voorkomt de overhead van tokens/kosten per aanroep)                                                                      |
-| `X-OmniRoute-Progress`   | Verzoek  | Instellen op `true` voor voortgangsgebeurtenissen                                                                                                                                                                                             |
-| `X-Session-Id`           | Verzoek  | Sticky-sessiesleutel voor externe sessie-affiniteit                                                                                                                                                                                           |
-| `x_session_id`           | Verzoek  | Variant met underscore wordt ook geaccepteerd (direct HTTP)                                                                                                                                                                                   |
-| `X-OmniRoute-Session-Id` | Verzoek  | Door de aanroeper opgegeven sessie-/conversietag (wordt ook aan geheugen doorgegeven). Indien aanwezig, letterlijk opgeslagen in `call_logs.session_tag` voor kostentoewijzing per sessie (#8249) — nooit samengesteld wanneer deze ontbreekt |
-| `Idempotency-Key`        | Verzoek  | Deduplicatiesleutel (venster van 5 seconden)                                                                                                                                                                                                  |
-| `X-Request-Id`           | Verzoek  | Alternatieve deduplicatiesleutel                                                                                                                                                                                                              |
-| `x-omniroute-connection` | Verzoek  | Een verzoek voor één model vastzetten op één providerverbinding (account) op basis van de id — zie [Account vastzetten per verzoek](#account-pinning-per-request)                                                                             |
-| `X-OmniRoute-Cache`      | Antwoord | `HIT` of `MISS` (niet-streaming)                                                                                                                                                                                                              |
-| `X-OmniRoute-Idempotent` | Antwoord | `true` als er is gededupliceerd                                                                                                                                                                                                               |
-| `X-OmniRoute-Progress`   | Antwoord | `enabled` als voortgangsregistratie actief is                                                                                                                                                                                                 |
-| `X-OmniRoute-Session-Id` | Antwoord | Effectieve sessie-ID die door OmniRoute wordt gebruikt                                                                                                                                                                                        |
-| `X-OmniRoute-Request-Id` | Antwoord | Correlatie-id van het verzoek (indien bekend)                                                                                                                                                                                                 |
-| `X-OmniRoute-Version`    | Antwoord | Buildversie van OmniRoute (altijd aanwezig)                                                                                                                                                                                                   |
-| `X-OmniRoute-Cost-Saved` | Antwoord | USD die de cache heeft bespaard bij een HIT (alleen cache-hits)                                                                                                                                                                               |
-| `X-OmniRoute-Decision`   | Antwoord | Routeringstracering: `strategy=<name>; provider=<alias>; latency_ms=<n>` (`<name>` is de combinatiestrategie, of `single` voor een verzoek zonder combinatie) — altijd aanwezig in voltooiingsantwoorden                                      |
+| Koptekst                 | Richting | Beschrijving                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `X-OmniRoute-No-Cache`   | Verzoek  | Stel in op `true` om de cache te omzeilen                                                                                                                                                                                                                                                                                                                                                       |
+| `x-omniroute-no-memory`  | Verzoek  | Stel in op `true` om de injectie van geheugen + -vaardigheden voor dit verzoek over te slaan (spiegelt geen cache; vermijdt de token/cost overhead per oproep)                                                                                                                                                                                                                                  |
+| `x-omniroute-no-log`     | Verzoek  | Stel dit in op `true` om request/response payloads weg te laten uit oproeplogboeken voor dit inferentieverzoek (alle chatfamilieroutes: chatvoltooiingen, antwoorden, berichten, voltooiingen, Gemini). Tijdstempel, model, status, duur en tokentellingen worden nog steeds vastgelegd. Combineer met `x-omniroute-no-memory` en `x-omniroute-no-cache` voor een opt-out voor volledige inhoud |
+| `X-OmniRoute-Progress`   | Verzoek  | Stel in op `true` voor voortgangsgebeurtenissen                                                                                                                                                                                                                                                                                                                                                 |
+| `X-Session-Id`           | Verzoek  | Sticky sessiesleutel voor externe sessie-affiniteit                                                                                                                                                                                                                                                                                                                                             |
+| `x_session_id`           | Verzoek  | Underscore-variant ook geaccepteerd (directe HTTP)                                                                                                                                                                                                                                                                                                                                              |
+| `X-OmniRoute-Session-Id` | Verzoek  | Door de beller geleverde session/conversation tag (voedt ook het geheugen). Indien aanwezig, woordelijk voortgezet met `call_logs.session_tag` voor toewijzing van kosten per sessie (#8249) — nooit gesynthetiseerd indien afwezig                                                                                                                                                             |
+| `Idempotency-Key`        | Verzoek  | Ontdubbelingssleutel (5s-venster)                                                                                                                                                                                                                                                                                                                                                               |
+| `X-Request-Id`           | Verzoek  | Alternatieve ontdubbelingssleutel                                                                                                                                                                                                                                                                                                                                                               |
+| `x-omniroute-connection` | Verzoek  | Een aanvraag voor één model vastmaken aan één providerverbinding (account) met de id — zie [Account vastzetten per aanvraag](#account-pinning-per-request)                                                                                                                                                                                                                                      |
+| `X-OmniRoute-Cache`      | Antwoord | `HIT` of `MISS` (niet-streaming)                                                                                                                                                                                                                                                                                                                                                                |
+| `X-OmniRoute-Idempotent` | Antwoord | `true` indien ontdubbeld                                                                                                                                                                                                                                                                                                                                                                        |
+| `X-OmniRoute-Progress`   | Antwoord | `enabled` als voortgangsregistratie is ingeschakeld                                                                                                                                                                                                                                                                                                                                             |
+| `X-OmniRoute-Session-Id` | Antwoord | Effectieve sessie ID gebruikt door OmniRoute                                                                                                                                                                                                                                                                                                                                                    |
+| `X-OmniRoute-Request-Id` | Antwoord | Correlatie-id aanvragen (indien bekend)                                                                                                                                                                                                                                                                                                                                                         |
+| `X-OmniRoute-Version`    | Antwoord | OmniRoute build-versie (altijd aanwezig)                                                                                                                                                                                                                                                                                                                                                        |
+| `X-OmniRoute-Cost-Saved` | Antwoord | USD de cache vermeden op een HIT (alleen cachehits)                                                                                                                                                                                                                                                                                                                                             |
+| `X-OmniRoute-Decision`   | Antwoord | Routing trace: `strategy=<name>; provider=<alias>; latency_ms=<n>` (`<name>` is de combostrategie, of `single` voor een niet-comboverzoek) — is altijd aanwezig bij voltooiingsantwoorden                                                                                                                                                                                                       |
 
-> Nginx-opmerking: als je vertrouwt op headers met underscores (bijvoorbeeld `x_session_id`), schakel dan `underscores_in_headers on;` in.
+> Nginx-opmerking: als u vertrouwt op underscore-headers (bijvoorbeeld `x_session_id`), schakel dan `underscores_in_headers on;` in.
 
-#### Account vastzetten per verzoek
+#### Account pinnen per verzoek
 
-Wanneer een provider meerdere verbindingen (accounts of sleutels) heeft, kiest OmniRoute er normaal gesproken één
-via zijn accountselectiestrategie. Een verzoek kan in plaats daarvan één specifieke verbinding vastzetten
-met de header `x-omniroute-connection`:
+Wanneer een provider meerdere verbindingen heeft (accounts of sleutels), kiest OmniRoute er normaal gesproken één via zijn accountselectiestrategie. Een verzoek kan in plaats daarvan één specifieke verbinding vastzetten met de `x-omniroute-connection` header:
 
 ```bash
 curl http://localhost:20128/v1/chat/completions \
@@ -103,25 +102,13 @@ curl http://localhost:20128/v1/chat/completions \
   -d '{"model": "codex/gpt-5.5", "messages": [{"role": "user", "content": "hi"}]}'
 ```
 
-- **Waar u de id kunt vinden.** Open de providerpagina in het dashboard
-  (**Dashboard → Providers → <provider>**) en klik op de `xxxxxxxx…`-idchip op een verbindingsrij —
-  hiermee wordt de volledige verbindings-id gekopieerd.
-- **Welke aanvragen deze id gebruiken.** Aanvragen voor één model (`provider/model`) op
-  `/v1/chat/completions`, `/v1/messages` en `/v1/responses`. Combinaties negeren de header: pin
-  een account per combinatiestap via de eigen verbinding van die stap.
-- **De pin is strikt, geen voorkeur.** De vastgezette verbinding wordt uitsluitend gebruikt. Als er
-  binnen de aanvraag een fout optreedt, wordt de cooldown van het account geregistreerd, maar wordt
-  niet overgeschakeld naar een ander account van dezelfde provider.
-- **Cooldown en quotum geven de pin vrij.** Terwijl de vastgezette verbinding in cooldown is,
-  het quotum heeft opgebruikt of door een quotumbeleid is geblokkeerd, vallen latere aanvragen terug
-  op de andere verbindingen van de provider, precies zoals niet-gepinde aanvragen.
-- **Onbekende of uitgeschakelde id's mislukken.** Een id die niet in de actieve pool van de provider
-  staat (verwijderd, gedeactiveerd of behorend tot een andere provider) laat geen eligible account
-  over. Daarom mislukt de aanvraag in plaats van stilzwijgend elders te worden gerouteerd.
+- **Waar vind je de id.** Open de providerpagina in het dashboard (** Dashboard → Providers → <provider>** ) en klik op de `xxxxxxxx…` id-chip op een verbindingsrij. — kopieert de volledige verbindings-id.
+- **Welke verzoeken eren het.** Verzoeken voor één model (`provider/model`) op `/v1/chat/completions`, `/v1/messages` en `/v1/responses`. Combo's negeren de header: pin een account per combostap via de eigen verbinding van de stap.
+- **De pin is streng, geen voorkeur.** Er wordt uitsluitend gebruik gemaakt van de vastgezette verbinding. Een fout in het verzoek registreert de cooldown van het account, maar dat gebeurt wel** niet** overstappen naar een broer of zus-account van dezelfde provider.
+- **Cooldown en quota geven de pin vrij.** Terwijl de vastgezette verbinding aan het afkoelen is, de quota uitgeput is of geblokkeerd wordt door een quotabeleid, vallen latere verzoeken terug naar de andere verbindingen van de provider, net als bij niet-vastgezet verkeer.
+- **Onbekende of uitgeschakelde ID's mislukken.** Een ID die niet in de actieve pool van de provider zit (verwijderd, gedeactiveerd of bij een andere provider hoort) laat geen in aanmerking komend account achter, dus het verzoek mislukt in plaats van stilletjes ergens anders naartoe te routeren.
 
-Claude Code verstuurt aangepaste headers via `ANTHROPIC_CUSTOM_HEADERS`. Plaats deze in het `env`-blok
-van `~/.claude/settings.json`, of in een `.claude/settings.json` op projectniveau om per project een
-ander account vast te zetten:
+Claude Code verzendt aangepaste headers via `ANTHROPIC_CUSTOM_HEADERS`. Plaats het in het `env` blok van `~/.claude/settings.json`, of in een `.claude/settings.json` op projectniveau om per project een ander account vast te zetten:
 
 ```jsonc
 {
@@ -133,12 +120,11 @@ ander account vast te zetten:
 }
 ```
 
-Bron: `src/sse/handlers/chat.ts` (headeruitlezing), `src/sse/services/auth.ts` en
-`src/sse/services/sessionAffinityPin.ts` (vrijgave van de pin en de controle op ontbrekende verbindingen in de pool).
+Bron: `src/sse/handlers/chat.ts` (header lezen), `src/sse/services/auth.ts` en `src/sse/services/sessionAffinityPin.ts` (pinvrijgave en de ontbrekende-van-pool-controle).
 
-> **Headers voor kostenmetrieken:** succesvolle niet-streamingantwoorden bevatten ook de `X-OmniRoute-*`-set voor kostenmetrieken — `X-OmniRoute-Response-Cost` (USD, exact 10 decimalen; `0.0000000000` voor gratis of niet-geprijsde aanvragen), `X-OmniRoute-Tokens-In` / `X-OmniRoute-Tokens-Out`, `X-OmniRoute-Model`, `X-OmniRoute-Provider`, `X-OmniRoute-Latency-Ms`, `X-OmniRoute-Cache-Hit` en `X-OmniRoute-Fallback-Attempts` (alleen wanneer > 0), plus `X-OmniRoute-Request-Id` en `X-OmniRoute-Version`. Deze worden uitgegeven door chat completions, `/v1/responses`, `/v1/messages` **en de media-eindpunten** — `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/rerank`, `/v1/videos/generations`, `/v1/music/generations` en `/v1/moderations` (altijd met kosten `0`). Mediakosten worden per modaliteit berekend (per afbeelding, per seconde, per teken, per zoekeenheid) wanneer prijsinformatie beschikbaar is; anders zijn de kosten `0` (fail-open).
+> **Kostentelemetriekopteksten:** niet-streaming succesreacties bevatten ook de `X-OmniRoute-*` -kostentelemetrieset — `X-OmniRoute-Response-Cost` (USD, vaste 10 decimalen; `0.0000000000` voor free/unpriced), `X-OmniRoute-Tokens-In` / `X-OmniRoute-Tokens-Out`, `X-OmniRoute-Model`, `X-OmniRoute-Provider`, `X-OmniRoute-Latency-Ms`, `X-OmniRoute-Cache-Hit` en `X-OmniRoute-Fallback-Attempts` (alleen als > 0), plus `X-OmniRoute-Request-Id` en `X-OmniRoute-Version`. Deze worden uitgezonden door chatvoltooiingen, `/v1/responses`, `/v1/messages`,** en de media-eindpunten** — `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/rerank`, `/v1/videos/generations`, `/v1/music/generations` en `/v1/moderations` (kost altijd `0`). De mediakosten worden berekend per modaliteit (per afbeelding, per seconde, per teken, per zoekeenheid) wanneer prijzen beschikbaar zijn, anders `0` (fail-open).
 
-> **Semantiek van kosten bij cache-hits:** bij een HIT in de semantische cache (`X-OmniRoute-Cache-Hit: true`) wordt er geen upstream-aanroep gedaan, waardoor `X-OmniRoute-Response-Cost` `0.0000000000` is (de **incrementele** kosten voor het leveren van de hit). De oorspronkelijke kosten of de kosten die zouden zijn gemaakt, worden afzonderlijk gerapporteerd in `X-OmniRoute-Cost-Saved`. Factureringssystemen moeten `X-OmniRoute-Response-Cost` optellen (hits kosten niets); cache-analyses kunnen `X-OmniRoute-Cost-Saved` aggregeren.
+> **Semantiek van cache-hitkosten:** op een semantische cache HIT (`X-OmniRoute-Cache-Hit: true`) wordt er geen stroomopwaartse aanroep gedaan, dus `X-OmniRoute-Response-Cost` is `0.0000000000` (de** toenemend** kosten voor het serveren van de hit). De original/would-have-been kosten worden afzonderlijk gerapporteerd in `X-OmniRoute-Cost-Saved`. Factureringsconsumenten moeten `X-OmniRoute-Response-Cost` optellen (hits kosten niets); cache-analyses kunnen `X-OmniRoute-Cost-Saved` aggregeren.
 
 ## Exclusieve beheerde sessieleases
 
@@ -376,6 +362,8 @@ Beschikbare providers zijn onder meer OpenAI (GPT Image 2), xAI (Grok Image), To
 
 `n` retourneert `n` afbeeldingen in `data[]`. Providers waarvan de upstream API één afbeelding per oproep retourneert (Black Forest Labs, Stability AI, Leonardo, Ideogram, Haiper, Hyperbolic, Magnific/Freepik, NVIDIA NIM, Cloudflare Workers AI) krijgen `n` afzonderlijke upstream-oproepen, maximaal 4 tijdens de vlucht. Een vaste `seed` wordt gecompenseerd door de oproepindex (`seed`, `seed + 1`, …), dus de afbeeldingen verschillen maar blijven reproduceerbaar. `n` is beperkt tot 10. Het verzoek mislukt als geheel als een oproep mislukt. De lijst met fan-outformaten is `SINGLE_IMAGE_FANOUT_FORMATS` in `open-sse/handlers/imageGeneration/fanOut.ts`.
 
+Codex GPT Beeldmodellen (`codex/gpt-image-*`) retourneren alleen PNG : de stroomopwaartse antwoordt `200` met PNG bytes, zelfs wanneer `jpeg` of `webp` wordt gevraagd. Een verzoek met een andere `output_format` (`webp`, `jpeg`, ...) wordt afgewezen met HTTP 400 in plaats van stilzwijgend genegeerd; laat het weg of stuur `png`. `output_compression` wordt niet doorgestuurd.
+
 ZenMux hergebruikt de bestaande API-sleutelverbinding en accepteert `zenmux/` of `zm/` voorvoegsels:
 
 - `zenmux/openai/gpt-image-2` gebruikt ZenMux's OpenAI Images API. Opties zijn onder meer `size`, `quality`, `n`, `output_format`, `output_compression`, `background` en `response_format`.
@@ -393,7 +381,7 @@ GET /v1/images/generations
 
 ---
 
-## OCR voor documenten
+## Document OCR
 
 ```bash
 POST /v1/ocr
@@ -409,17 +397,15 @@ Content-Type: application/json
 }
 ```
 
-`model` selecteert de OCR-provider via een voorvoegsel in de vorm `provider/model`; een model-id zonder voorvoegsel (bijv.
-`mistral-ocr-latest`) wordt omgezet naar de geregistreerde provider ervan, en als `model` wordt weggelaten, wordt standaard
-Mistral gebruikt (`mistral-ocr-latest`). Geregistreerde providers (`open-sse/config/ocrRegistry.ts`):
+`model` selecteert de OCR provider via een `provider/model` voorvoegsel; een kaal model-ID (bijv. `mistral-ocr-latest`) wordt omgezet naar de geregistreerde provider, en een weggelaten `model` wordt standaard ingesteld op Mistral (`mistral-ocr-latest`). Geregistreerde aanbieders (`open-sse/config/ocrRegistry.ts`):
 
-| Provider-id                   | Model-id             | `model`-waarde                                                            | Opmerkingen                                                                                                         |
-| ----------------------------- | -------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `mistral`                     | `mistral-ocr-latest` | `mistral/mistral-ocr-latest` (of `mistral-ocr-latest` zonder voorvoegsel) | Synchroon — de respons wordt rechtstreeks van de enkele upstream-aanroep geretourneerd.                             |
-| `azure-document-intelligence` | `prebuilt-read`      | `azure-document-intelligence/prebuilt-read`                               | Asynchrone upstream-aanroep (`analyze` + polling) — zie hieronder.                                                  |
-| `vertex-deepseek-ocr`         | `deepseek-ocr-maas`  | `vertex-deepseek-ocr/deepseek-ocr-maas`                                   | Synchroon, via het `openapi/chat/completions`-partnerendpoint van Vertex AI — zie hieronder voor authenticatie/URL. |
+| Provider-id                   | Model-ID                               | `model` waarde                                              | Opmerkingen                                                                                                                                                                                                                         |
+| ----------------------------- | -------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mistral`                     | `mistral-ocr-latest`                   | `mistral/mistral-ocr-latest` (of kale `mistral-ocr-latest`) | Synchrone — het antwoord wordt rechtstreeks geretourneerd door de enkele stroomopwaartse oproep.                                                                                                                                    |
+| `azure-document-intelligence` | `prebuilt-read`                        | `azure-document-intelligence/prebuilt-read`                 | Asynchrone stroomopwaarts (`analyze` + poll) — zie hieronder.                                                                                                                                                                       |
+| `vertex-deepseek-ocr`         | in eigen beheer (geen ingebouwd model) | `vertex-deepseek-ocr/<your-deployed-model-id>`              | Synchronisch, via uw eigen Vertex AI Model Garden DeepSeek-OCR-eindpunt (`openapi/chat/completions` vorm); Google heeft de beheerde `deepseek-ocr-maas` op 21-10-2026 (#20423) buiten gebruik gesteld, zodat de id 400 retourneert. |
 
-Alle drie de providers retourneren een body met dezelfde vorm als die van Mistral:
+Alle drie de providers reageren in hetzelfde Mistral-vormige lichaam:
 
 ```json
 {
@@ -429,28 +415,13 @@ Alle drie de providers retourneren een body met dezelfde vorm als die van Mistra
 }
 ```
 
-### Pollingverloop voor Azure Document Intelligence
+### Azure Document Intelligence-peilingstroom
 
-De `analyze`-API van Azure Document Intelligence is asynchroon: de eerste aanvraag retourneert een
-`Operation-Location`-header in plaats van een body, en het resultaat moet worden opgevraagd via polling. De handler
-(`open-sse/handlers/ocr.ts`) vraagt die URL elke seconde op, gedurende maximaal 30 pogingen, stopt direct (en
-gaat niet door met pollen) bij een poll-respons die niet `ok` is of bij de status `"failed"`, en retourneert `504` als de
-bewerking nog steeds wordt uitgevoerd nadat het aantal pogingen is uitgeput. De uiteindelijke Azure-respons wordt
-genormaliseerd naar dezelfde `pages`/`markdown`-vorm die Mistral gebruikt voordat deze aan de aanroeper wordt geretourneerd,
-zodat clientcode geen provider-specifieke uitzonderingen hoeft te implementeren.
+`analyze` API van Azure Document Intelligence is asynchroon: de initiële aanvraag retourneert een `Operation-Location` header in plaats van een hoofdtekst, en het resultaat moet worden gecontroleerd. De handler (`open-sse/handlers/ocr.ts`) ondervraagt die URL elke seconde gedurende maximaal 30 pogingen, faalt snel (blijft niet pollen) bij een niet-`ok` poll-antwoord of een `"failed"` status, en retourneert `504` als de bewerking nog steeds wordt uitgevoerd nadat het pogingsbudget is uitgeput. Het uiteindelijke Azure-antwoord wordt genormaliseerd in dezelfde `pages`/`markdown` -vorm die door Mistral wordt gebruikt voordat het wordt teruggestuurd naar de aanroeper, zodat de clientcode geen speciaal geval van de provider hoeft te maken.
 
-### Authenticatie en endpointresolutie voor Vertex AI DeepSeek OCR
+### Vertex AI DeepSeek OCR auth en eindpuntresolutie
 
-`vertex-deepseek-ocr` hergebruikt dezelfde Vertex AI-authenticatie die OmniRoute al ondersteunt voor
-chat- en afbeeldingsverkeer (`open-sse/executors/vertex.ts`): de API-sleutel van de verbinding is ofwel een
-Service Account JSON-referentie (uitgewisseld voor een kortlevend OAuth-toegangstoken via de JWT-bearerflow)
-ofwel een al uitgegeven OAuth-toegangstoken dat ongewijzigd wordt gebruikt. De upstream-endpoint-URL is het generieke
-`openapi/chat/completions`-partnerendpoint van Vertex, opgebouwd uit het project en de regio van de verbinding —
-een expliciete `providerSpecificData.project`/`providerSpecificData.region` heeft altijd voorrang;
-anders wordt het project afgeleid van `project_id` in de Service Account JSON en is de regio standaard
-`us-central1`. Beide resoluties vinden plaats in `open-sse/handlers/ocr.ts`
-(`resolveVertexOcrAccessToken`, `resolveVertexOcrBaseUrl`) en worden gebruikt door
-`src/app/api/v1/ocr/route.ts` voordat de aanvraag wordt doorgestuurd naar `handleOcr`.
+`vertex-deepseek-ocr` gebruikt dezelfde Vertex AI authenticatie OmniRoute al ondersteunt voor chat/image verkeer (`open-sse/executors/vertex.ts`): de API sleutel van de verbinding is ofwel een JSON -referentie van een serviceaccount (ingewisseld voor een kortstondig OAuth toegangstoken via de JWT-dragerstroom) of een reeds geslagen OAuth toegangstoken dat wordt gebruikt zoals het is. Het stroomopwaartse eindpunt URL is het generieke `openapi/chat/completions` partnereindpunt van Vertex, opgebouwd uit het project van de verbinding en de regio — een expliciete `providerSpecificData.project`/`providerSpecificData.region` wint altijd; anders wordt het project afgeleid van de `project_id` van de serviceaccount JSON en wordt de regio standaard ingesteld op `us-central1`. Beide resoluties vinden plaats in `open-sse/handlers/ocr.ts` (`resolveVertexOcrAccessToken`, `resolveVertexOcrBaseUrl`), verbruikt door `src/app/api/v1/ocr/route.ts` voordat ze naar `handleOcr` worden verzonden.
 
 ---
 

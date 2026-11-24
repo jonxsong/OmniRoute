@@ -270,150 +270,150 @@ Táto migrácia sa vykoná raz pri prvom spustení po inovácii. Ak ju chcete sp
 
 ---
 
-## 1proxy – bezplatné trhovisko proxy serverov
+## 1 proxy bezplatný server proxy
 
-> 🆕 **Prispel [@oyi77](https://github.com/oyi77)** — PR [#1847](https://github.com/diegosouzapw/OmniRoute/pull/1847) (problém [#1788](https://github.com/diegosouzapw/OmniRoute/issues/1788))
+> 🆕** Prispel [@oyi77](https://github.com/oyi77)** — PR [#1847](https://github.com/cheaper-inference/OmniRoute/pull/1847) (vydanie [#1788](https://github.com/cheaper-inference/OmniRoute/issues/1788) )
 
-OmniRoute sa integruje s komunitnou platformou **[1proxy](https://1proxy-api.aitradepulse.com)** a poskytuje prístup k **stovkám bezplatných, overených proxy serverov** z celého sveta. Je to ideálne pre používateľov, ktorí nemajú vlastnú proxy infraštruktúru.
+OmniRoute sa integruje s** [1 proxy](https://1proxy-api.aitradepulse.com)** komunitná platforma na poskytovanie prístupu** stovky bezplatných overených serverov proxy** z celého sveta. To je ideálne pre používateľov, ktorí nemajú vlastnú proxy infraštruktúru.
 
 ### Ako to funguje
 
 ```
-┌─────────────┐  Synchronizácia  ┌─────────────────┐    Rotácia    ┌──────────────────┐
-│  1proxy API │ ────────────────▶ │  proxy_registry  │ ────────────▶ │ API poskytovateľa│
-│  (externé)  │   až 500 proxy    │  source=oneproxy │  podľa kvality│                  │
-└─────────────┘     serverov      └─────────────────┘               └──────────────────┘
+┌─────────────┐     Sync      ┌─────────────────┐    Rotate     ┌──────────┐
+│  1proxy API │ ────────────▶ │  proxy_registry  │ ────────────▶ │ Provider │
+│  (external) │   up to 500   │  source=oneproxy │  by quality   │   API    │
+└─────────────┘    proxies    └─────────────────┘               └──────────┘
 ```
 
-1. **Synchronizácia** — OmniRoute načíta overené proxy servery z rozhrania 1proxy API
-2. **Uloženie** — Proxy servery sa uložia do rovnakej tabuľky `proxy_registry` s hodnotou `source = 'oneproxy'`
-3. **Filtrovanie** — Filtrovanie podľa protokolu, krajiny a skóre kvality
-4. **Rotácia** — Výber najlepšieho proxy servera pomocou stratégie podľa kvality, náhodnej alebo sekvenčnej stratégie
-5. **Automatické znižovanie hodnotenia** — Neúspešným proxy serverom sa zníži skóre kvality; pod prahovou hodnotou → označia sa ako neaktívne
+1. **Synchronizovať** — OmniRoute načíta overené proxy z 1 proxy API
+2. **Obchod** — Proxy sú uložené v rovnakej tabuľke `proxy_registry` ako `source = 'oneproxy'`
+3. **Filter** — Filtrujte podľa protokolu, krajiny, skóre kvality
+4. **Otočiť** — Vyberte si najlepší proxy pomocou kvalitných, náhodných alebo sekvenčných stratégií
+5. **Autodegradácia** — Neúspešným proxy sa zníži skóre kvality; pod prahom → označené ako neaktívne
 
-### Synchronizácia proxy serverov
+### Synchronizácia serverov proxy
 
-**Prostredníctvom ovládacieho panela:**
+**Cez Dashboard:**
 
-1. Prejdite na kartu **Nastavenia → 1proxy**
-2. Kliknite na **„Synchronizovať teraz“**
-3. Zobrazte štatistiky: celkový počet proxy serverov, počet aktívnych, priemernú kvalitu a rozdelenie podľa krajín
+1. Prejsť na** Nastavenia → 1proxy** tab
+2. Kliknite** "Synchronizovať teraz"**
+3. Zobraziť štatistiky: celkový počet proxy serverov, aktívny počet, priemerná kvalita, rozdelenie podľa krajín
 
-**Prostredníctvom API:**
+**Cez API:**
 
 ```bash
-# Spustenie synchronizácie
+# Trigger sync
 curl -X POST http://localhost:20128/api/settings/oneproxy \
   -H "Content-Type: application/json" \
   -d '{}'
 
-# Odpoveď:
+# Response:
 # { "success": true, "added": 127, "updated": 45, "failed": 2, "total": 172 }
 ```
 
 ### Filtrovanie proxy serverov
 
 ```bash
-# Filtrovanie podľa protokolu
+# Filter by protocol
 curl "http://localhost:20128/api/settings/oneproxy?protocol=socks5"
 
-# Filtrovanie podľa krajiny
+# Filter by country
 curl "http://localhost:20128/api/settings/oneproxy?countryCode=US"
 
-# Filtrovanie podľa minimálneho skóre kvality
+# Filter by minimum quality score
 curl "http://localhost:20128/api/settings/oneproxy?minQuality=80"
 
-# Kombinovanie filtrov
+# Combine filters
 curl "http://localhost:20128/api/settings/oneproxy?protocol=http&countryCode=DE&minQuality=70"
 ```
 
-### Skóre kvality proxy serverov
+### Skóre kvality servera proxy
 
-Každý proxy server 1proxy obsahuje metadáta:
+Každý 1 proxy server obsahuje metadáta:
 
-| Pole            | Popis                                       |
-| --------------- | ------------------------------------------- |
-| `qualityScore`  | Hodnotenie 0-100 z overovania 1proxy        |
-| `latencyMs`     | Nameraná latencia siete                     |
-| `anonymity`     | `transparent`, `anonymous` alebo `elite`    |
-| `googleAccess`  | Či má proxy server prístup k službám Google |
-| `countryCode`   | Dvojpísmenový kód krajiny podľa normy ISO   |
-| `lastValidated` | Časová pečiatka posledného overenia         |
+| Pole            | Popis                                    |
+| --------------- | ---------------------------------------- |
+| `qualityScore`  | Hodnotenie 0-100 od overenia 1 proxy     |
+| `latencyMs`     | Meraná latencia siete                    |
+| `anonymity`     | `transparent`, `anonymous` alebo `elite` |
+| `googleAccess`  | Či má proxy prístup k službám Google     |
+| `countryCode`   | Dvojpísmenový kód krajiny ISO            |
+| `lastValidated` | Časová pečiatka posledného overenia      |
 
-Skóre kvality sa upravuje dynamicky:
+Skóre kvality sa dynamicky upravujú:
 
-- **Neúspešné požiadavky** znižujú skóre o 10 bodov
-- **Skóre klesne na ≤10** → proxy server sa označí ako `inactive`
-- Neaktívne proxy servery sú vylúčené z rotácie
+- **Neúspešné žiadosti** znížiť skóre o 10 bodov
+- **Skóre klesá na ≤ 10** → proxy je označený `inactive`
+- Neaktívne proxy sú vylúčené z rotácie
 
 ### Stratégie rotácie
 
 ```bash
-# Rotácia podľa kvality (najlepší proxy server ako prvý) — predvolené
+# Rotate by quality (best proxy first) — default
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -H "Content-Type: application/json" \
   -d '{"strategy": "quality"}'
 
-# Náhodná rotácia
+# Random rotation
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -d '{"strategy": "random"}'
 
-# Sekvenčná rotácia (najskôr proxy server, ktorý bol overený najdávnejšie)
+# Sequential (least recently validated first)
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -d '{"strategy": "sequential"}'
 ```
 
 ### Istič
 
-Synchronizácia 1proxy má zabudovaný istič:
+1proxy synchronizácia má vstavaný istič:
 
-- Po **5 po sebe nasledujúcich zlyhaniach synchronizácie** sa ďalšie pokusy o synchronizáciu zablokujú
-- Resetujte ho pomocou: `resetOneproxyCircuitBreaker()` alebo reštartujte server
-- Stav synchronizácie je dostupný na adrese `GET /api/settings/oneproxy?action=status`
+- Po** 5 po sebe idúcich zlyhaní synchronizácie** , ďalšie pokusy o synchronizáciu sú zablokované
+- Resetujte pomocou: `resetOneproxyCircuitBreaker()` alebo reštartujte server
+- Stav synchronizácie je k dispozícii na `GET /api/settings/oneproxy?action=status`
 
-### Vymazanie proxy serverov 1proxy
+### Vymazanie 1 proxy proxy
 
 ```bash
-# Odstránenie jedného proxy servera 1proxy
+# Delete a single 1proxy proxy
 curl -X DELETE "http://localhost:20128/api/settings/oneproxy?id=proxy-uuid"
 
-# Vymazanie VŠETKÝCH proxy serverov 1proxy (manuálne proxy servery zostanú nedotknuté)
+# Clear ALL 1proxy proxies (manual proxies are untouched)
 curl -X DELETE "http://localhost:20128/api/settings/oneproxy?clearAll=1"
 ```
 
 ---
 
-## Ochrana pred detekciou a utajenie
+## Anti-Detection & Stealth
 
-OmniRoute nesmeruje prenos iba cez proxy — zabezpečuje tiež, aby prenos vyzeral legitímne:
+OmniRoute nesmeruje iba prenos cez proxy — ale robí to, aby vyzerala legitímne:
 
-### Napodobňovanie odtlačku TLS
+### TLS Spoofing odtlačkov prstov
 
-Používa `wreq-js` na generovanie odtlačkov TLS podobných prehliadačom, čím obchádza systémy na detekciu botov, ktoré označujú handshaky TLS nepochádzajúce z prehliadačov.
+Používa `wreq-js` na generovanie odtlačkov prstov TLS podobných prehliadaču, čím obchádza systémy detekcie botov, ktoré signalizujú podanie ruky TLS mimo prehliadača.
 
-### Zhoda s odtlačkom CLI
+### CLI Zhoda odtlačkov prstov
 
-**Prepínač odtlačku CLI** (`Nastavenia → Zabezpečenie`) mení poradie hlavičiek HTTP a polí tela JSON tak, aby zodpovedali presnej signatúre natívnych binárnych súborov CLI (Claude Code, Codex atď.). Funguje to **nad rámec** proxy:
+The**CLI prepínač odtlačkov prstov** (`Settings → Security`) zmení poradie hlavičiek HTTP a polí tela JSON tak, aby zodpovedali presnému podpisu natívnych binárnych súborov CLI ( kód Claude, Codex atď.). Toto funguje** na vrchole** proxy:
 
 ```
-Vaša IP (blokovaná) → IP proxy (USA) → API poskytovateľa
-                      + napodobnenie TLS
-                      + odtlačok CLI
+Your IP (blocked) → Proxy IP (US) → Provider API
+                    + TLS spoof
+                    + CLI fingerprint
 ```
 
-Získate tak súčasne **maskovanie IP adresy** aj **autentickosť požiadaviek**.
+Dostanete oboje**IP maskovanie** a** požiadať o pravosť** súčasne.
 
-### Zachovanie IP adresy proxy
+### Zachovanie proxy IP
 
-Farebne odlíšené odznaky na ovládacom paneli zobrazujú, ktorá úroveň proxy je aktívna:
+Farebne označené odznaky na paneli ukazujú, ktorá úroveň proxy je aktívna:
 
-| Odznak | Úroveň       | Význam                                             |
-| ------ | ------------ | -------------------------------------------------- |
-| 🟢     | Globálna     | Všetok prenos prechádza cez túto proxy             |
-| 🟡     | Poskytovateľ | Cez proxy prechádza iba prenos tohto poskytovateľa |
-| 🔵     | Pripojenie   | Tento konkrétny kľúč/účet používa túto proxy       |
+| Odznak | úroveň       | Význam                                                  |
+| ------ | ------------ | ------------------------------------------------------- |
+| 🟢     | globálne     | Všetka návštevnosť prechádza cez tento proxy server     |
+| 🟡     | Poskytovateľ | Za proxy sa používa iba návštevnosť tohto poskytovateľa |
+| 🔵     | Pripojenie   | Tento konkrétny key/account používa tento proxy         |
 
-Odznak tiež zobrazuje rozpoznanú IP adresu proxy na účely overenia.
+Odznak tiež zobrazuje vyriešený proxy IP na overenie.
 
 ---
 

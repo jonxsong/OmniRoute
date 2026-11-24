@@ -65,20 +65,21 @@ Dashboard (/dashboard/plugins)
 
 所有端點都需要管理身份驗證（`requireManagementAuth`）**和**僅環回— `/api/plugins`和`/api/plugins/`列在`LOCAL_ONLY_API_PREFIXES` (`src/server/authz/routeGuard.ts`) 中。
 
-| 端點                             | 方法   | 描述                                       |
-| -------------------------------- | ------ | ------------------------------------------ |
-| `/api/plugins`                   | GET    | 列出已安裝的插件（可選用`?status=`過濾器） |
-| `/api/plugins`                   | POST   | 從插件來源目錄安裝插件                     |
-| `/api/plugins/scan`              | POST   | 掃描插件目錄並註冊新插件                   |
-| `/api/plugins/marketplace`       | GET    | 列出市場目錄條目                           |
-| `/api/plugins/[name]`            | GET    | 獲取已安裝插件的詳細信息                   |
-| `/api/plugins/[name]`            | DELETE | 解除安裝插件                               |
-| `/api/plugins/[name]/activate`   | POST   | 激活（加載+註冊鉤子）                      |
-| `/api/plugins/[name]/deactivate` | POST   | 停用（觸發`onDeactivate`，註銷鉤子）       |
-| `/api/plugins/[name]/config`     | GET    | 取得插件配置+配置模式                      |
-| `/api/plugins/[name]/config`     | PUT    | 更新插件配置（根據架構進行驗證）           |
+| 端點                               | 方法   | 描述                                       |
+| ---------------------------------- | ------ | ------------------------------------------ |
+| `/api/plugins`                     | GET    | 列出已安裝的插件（可選用`?status=`過濾器） |
+| `/api/plugins`                     | POST   | 從插件來源目錄安裝插件                     |
+| `/api/plugins/scan`                | POST   | 掃描插件目錄並註冊新插件                   |
+| `/api/plugins/marketplace`         | GET    | 列出市場目錄條目                           |
+| `/api/plugins/marketplace/install` | POST   | 按名稱安裝市場插件                         |
+| `/api/plugins/[name]`              | GET    | 獲取已安裝插件的詳細信息                   |
+| `/api/plugins/[name]`              | DELETE | 解除安裝插件                               |
+| `/api/plugins/[name]/activate`     | POST   | 激活（加載+註冊鉤子）                      |
+| `/api/plugins/[name]/deactivate`   | POST   | 停用（觸發`onDeactivate`，註銷鉤子）       |
+| `/api/plugins/[name]/config`       | GET    | 取得插件配置+配置模式                      |
+| `/api/plugins/[name]/config`       | PUT    | 更新插件配置（根據架構進行驗證）           |
 
-`GET /api/plugins` `status`过滤器接受`installed` / `active` / `inactive` / `error`之一。無效值傳回`400`。
+`GET /api/plugins` `status`濾波器接受`installed` / `active` / `inactive` / `error`之一。無效值傳回`400`。
 
 ### 列出已安裝的插件
 
@@ -96,9 +97,9 @@ curl -X POST http://localhost:20128/api/plugins \
   -d '{ "path": "/absolute/path/to/my-plugin" }'
 ```
 
-`path`必須是**絕對**目錄路徑**在插件來源目錄內**： `plugin-sources`位於插件根目錄旁邊，因此預設為`~/.omniroute/plugin-sources/` ，或設定該變數時為`<parent of OMNIROUTE_PLUGINS_DIR>/plugin-sources/` （ `src/lib/plugins/installSource.ts`中的`getPluginSourcesDir()` ）。首先複製或克隆外掛程式。当路径包含`..`或空字节、位于该目录外部、通过符号链接在其外部解析、包含目标位于其外部的符号链接或者目录不存在时，将使用`400`拒绝安装。來源目錄必須包含有效的`plugin.json` （或其中一個的父目錄）。成功後，回應是`201`以及已安裝的插件行。
+The `path` must be an**絕對**path to a directory** inside the plugin sources directory** : `plugin-sources` next to the plugin root, so `~/.omniroute/plugin-sources/` by default, or `<parent of OMNIROUTE_PLUGINS_DIR>/plugin-sources/` when that variable is set (`getPluginSourcesDir()` in `src/lib/plugins/installSource.ts`). Copy or clone the plugin there first. The install is refused with `400` when the path contains `..` or a null byte, lies outside that directory, resolves outside it through a symlink, contains a symlink whose target is outside it, or when the directory does not exist. The source directory must contain a valid `plugin.json` (or be a parent of one). On success the response is `201` with the installed plugin row.
 
-Unlike the other plugin routes, this one requires the management credential (a dashboard session or a manage-scoped API key) even when login is disabled (`requireLogin=false`): installing code is never an anonymous action.
+与其他插件路由不同，即使禁用登录 (`requireLogin=false`)，此路由也需要管理凭据（仪表板会话或管理范围的API密钥）：安装代码永远不是匿名操作。這同樣適用於`POST /api/plugins/marketplace/install` (body `{ "name": "<plugin>" }`)。
 
 ### 瀏覽市場
 
@@ -116,7 +117,7 @@ curl -X PUT http://localhost:20128/api/plugins/my-plugin/config \
   -d '{ "config": { "level": "debug", "maxItems": 100 } }'
 ```
 
-`PUT .../config`根據插件的`configSchema` （在清單中宣告）驗證每個提供的值： `number`欄位尊重`min`/`max`， `select`欄位必須與宣告的`enum`相符。允許通過架構中不存在的鍵。
+`PUT .../config`使用`src/lib/plugins/manifest.ts`中的`configSchema`根據插件的`validatePluginConfig()` （在清單中聲明）驗證主體：每個鍵都必須在架構中聲明，值必須與聲明的類型匹配， `number`字段遵循`min`/`max`，而`select`字段必須與聲明的`enum`匹配。任何違規都會回傳`400`並且不儲存任何內容。聲明 no `configSchema`插件沒有可設定的鍵，因此使用`400`拒絕請求（「插件未聲明任何可配置的鍵」）。
 
 ## 設定
 
@@ -163,18 +164,18 @@ curl -X PUT http://localhost:20128/api/plugins/my-plugin/config \
 
 ### 僅路由層—環回
 
-插件在產生的子程序中執行程式碼，因此整個`/api/plugins`表面被分類為`LOCAL_ONLY` （第 1 層）。環回強制執行無條件運行**前**任何身份驗證檢查，因此透過隧道到達盒子的洩漏管理令牌仍然無法安裝、啟動或卸載插件。請參閱[`docs/security/ROUTE_GUARD_TIERS.md`](../security/ROUTE_GUARD_TIERS.md)和硬規則#15 / #17。
+插件在產生的子程序中執行程式碼，因此整個`/api/plugins`表面被分類為`LOCAL_ONLY` （第 1 層）。环回强制执行无条件运行**前**任何身份驗證檢查，因此透過隧道到達盒子的洩漏管理令牌仍然無法安裝、啟動或卸載插件。请参阅[`docs/security/ROUTE_GUARD_TIERS.md`](../security/ROUTE_GUARD_TIERS.md)和硬规则#15 / #17。
 
 ### 市場註冊SSRF守衛
 
 自訂註冊表URL是受攻擊者影響的配置，因此在獲取它之前， `listMarketplacePlugins()`通過兩層運行它：
 
 1. **`isSafeMarketplaceUrl(url)`** (`src/lib/plugins/marketplace.ts`):
-   - 拒絕任何不是`http:` / `https:`內容。
-   - 拒絕文字private/loopback/link-local/ULA主機 (IPv4**和**IPv6，包括IPv4-mapped）透過規範的`isPrivateHost` （`src/shared/network/outboundUrlGuard.ts`）。
-   - 解決**兩個都**`A`和`AAAA`記錄並拒絕如果**任何**解析的位址是私有—關閉公用主機名稱→私人 IP 旁路。
-   - **失敗關閉**： DNS解析失敗會拒絕URL。
-2. **`safeOutboundFetch(url, { guard: "public-only", timeoutMs: 5000 })`** (`src/shared/network/safeOutboundFetch.ts`)：在獲取時重新應用僅限公共的URL防護，並且**阻止重定向**（沒有公共→私有`30x`樞軸）。
+   - Rejects anything that is not `http:` / `https:`.
+   - Rejects literal private/loopback/link-local/ULA hosts (IPv4**和**IPv6，包括IPv4-mapped）透過規範的`isPrivateHost` （`src/shared/network/outboundUrlGuard.ts`）。
+   - 解決**兩個都**`A` and `AAAA` records and rejects if**任何**解析的位址是私有—關閉公用主機名稱→私人 IP 旁路。
+   - **失敗關閉**: a DNS resolution failure rejects the URL.
+2. **`safeOutboundFetch(url, { guard: "public-only", timeoutMs: 5000 })`** (`src/shared/network/safeOutboundFetch.ts`)：在獲取時重新應用僅限公共的URL防護，並且**阻止重定向**(no public → private `30x` pivot).
 
 任一層失敗的URL都不會中止請求—市場會默默地退回到內建種子註冊表並記錄警告。
 
@@ -182,14 +183,14 @@ curl -X PUT http://localhost:20128/api/plugins/my-plugin/config \
 
 ### 插件執行隔離
 
-> **插件不是沙盒的。**子進程是一個以OmniRoute用戶身份運行的普通Node.js進程，沒有VM上下文，也沒有Node.js權限標誌，因此插件程式碼可以讀取和寫入用戶可以運行的程式並存取網路的任何檔案。 `requires.permissions`只決定子程序接收哪些環境變數；其他權限不強制執行。僅安裝您信任的插件。下面的進程邊界包含崩潰和掛起；它不是安全邊界。
+> **Plugins are not sandboxed by default.** The child is an ordinary Node.js process running as the OmniRoute user, with no VM context and no Node.js permission flags, so plugin code can read and write any file that user can, run programs and reach the network. `requires.permissions` only decides which environment variables the child receives; the other permissions are not enforced. The opt-in `PLUGIN_PERMISSION_MODEL_ENABLED` feature flag (off by default) runs each plugin under the Node.js permission model built from those permissions, except `network`, which Node.js cannot restrict (see [`PLUGIN_SDK.md`](./PLUGIN_SDK.md#permission-system)). Install only plugins you trust. The process boundary below contains crashes and hangs; it is not a security boundary.
 
-- **行程隔離**— `loadPlugin()` (`src/lib/plugins/loader.ts`) 在單獨的Node.js子程序中產生每個插件，並透過IPC進行通訊。 Hook 呼叫會因`SIGTERM` → `SIGKILL`升級而逾時。
+- **行程隔離**— `loadPlugin()` (`src/lib/plugins/loader.ts`) 在單獨的Node.js子程序中產生每個插件，並透過IPC進行通訊。 Hook 调用会因`SIGTERM` → `SIGKILL`升级而超时。
 - **環境白名單**—子程序僅接收一組允許的環境變數；僅當清單請求`env`權限時才會授予更廣泛的集。
 - **安裝源遏制**— `POST /api/plugins`僅從插件來源目錄讀取（請參閱「從本機路徑安裝」）：該路徑使用`realpath`進行規範化，必須嚴格保留在該目錄內，並且在複製任何內容之前，拒絕攜帶轉義符號連結的來源樹。
-- **路徑遏制**— install/upgrade/uninstall斷言插件目錄和`manifest.main`解析**之內**任何複製或遞歸刪除之前的託管外掛根（防止DB路徑被竄改和`manifest.main`中的`../`遍歷）。啟動透過`realpath`解析符號連結並拒絕載入轉義插件目錄的入口點。
-- **可選完整性銷**—清單可以宣告`integrity` （`sha256-<base64>`、 SRI格式）欄位。如果存在，載入程式會在載入時驗證條目檔案哈希，並在不匹配時拒絕啟動。它是選擇加入篡改檢測，**不是**安全邊界：它不限制載入的插件可以執行的操作。
-- **鉤子中沒有客戶端憑證**—傳遞給`onRequest`、 `onResponse`和`onError`上下文已刪除`authorization`、 `x-api-key`、 `proxy-authorization`和`cookie`標頭，並且API鍵記錄不攜帶鍵值（ `src/lib/plugins/hooks.ts`中的`redactPluginContext()` ）。
+- **路徑遏制**— install/upgrade/uninstall assert that the plugin directory and `manifest.main` resolve**之內**任何複製或遞歸刪除之前的託管外掛根（防止DB路徑被竄改和`manifest.main`中的`../`遍歷）。啟動透過`realpath`解析符號連結並拒絕載入轉義插件目錄的入口點。
+- **可選完整性銷**—清單可以宣告`integrity` （`sha256-<base64>`、 SRI格式）欄位。如果存在，載入程式會在載入時驗證條目檔案哈希，並在不匹配時拒絕啟動。它是选择加入篡改检测，**不是**安全邊界：它不限制載入的插件可以執行的操作。
+- **No client credentials in hooks** —傳遞給`onRequest`、 `onResponse`和`onError`上下文已刪除`authorization`、 `x-api-key`、 `proxy-authorization`和`cookie`標頭，並且API鍵記錄不攜帶鍵值（ `src/lib/plugins/hooks.ts`中的`redactPluginContext()` ）。
 
 ## 清單 (`plugin.json`)
 

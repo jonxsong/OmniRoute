@@ -270,150 +270,150 @@ To se događa jednom, pri prvom pokretanju nakon nadogradnje. Upotrijebite `migr
 
 ---
 
-## Tržište besplatnih proxy poslužitelja 1proxy
+## 1proxy Besplatno tržište proxy poslužitelja
 
-> 🆕 **Doprinos korisnika [@oyi77](https://github.com/oyi77)** — PR [#1847](https://github.com/diegosouzapw/OmniRoute/pull/1847) (problem [#1788](https://github.com/diegosouzapw/OmniRoute/issues/1788))
+> 🆕** Doprinio [@oyi77](https://github.com/oyi77)** — PR [#1847](https://github.com/cheaper-inference/OmniRoute/pull/1847) (Izdanje [#1788](https://github.com/cheaper-inference/OmniRoute/issues/1788) )
 
-OmniRoute se integrira s platformom zajednice **[1proxy](https://1proxy-api.aitradepulse.com)** kako bi omogućio pristup **stotinama besplatnih, provjerenih proxy poslužitelja** iz cijelog svijeta. To je idealno za korisnike koji nemaju vlastitu proxy infrastrukturu.
+OmniRoute se integrira s** [1proxy](https://1proxy-api.aitradepulse.com)** platforma zajednice za pružanje pristupa** stotine besplatnih, potvrđenih proxyja** iz cijelog svijeta. Ovo je savršeno za korisnike koji nemaju vlastitu proxy infrastrukturu.
 
-### Kako funkcionira
+### Kako to radi
 
 ```
-┌─────────────┐  Sinkronizacija  ┌─────────────────┐   Rotacija    ┌────────────┐
-│  1proxy API │ ────────────────▶ │  proxy_registry │ ────────────▶ │ API davatelja │
-│  (vanjski)  │     do 500        │  source=oneproxy │  po kvaliteti │    usluge    │
-└─────────────┘ proxy poslužitelja └─────────────────┘               └────────────┘
+┌─────────────┐     Sync      ┌─────────────────┐    Rotate     ┌──────────┐
+│  1proxy API │ ────────────▶ │  proxy_registry  │ ────────────▶ │ Provider │
+│  (external) │   up to 500   │  source=oneproxy │  by quality   │   API    │
+└─────────────┘    proxies    └─────────────────┘               └──────────┘
 ```
 
-1. **Sinkronizacija** — OmniRoute dohvaća provjerene proxy poslužitelje iz API-ja 1proxy
-2. **Pohrana** — Proxy poslužitelji spremaju se u istu tablicu `proxy_registry` s vrijednošću `source = 'oneproxy'`
-3. **Filtriranje** — Filtriranje prema protokolu, državi i ocjeni kvalitete
-4. **Rotacija** — Odabir najboljeg proxy poslužitelja pomoću strategije kvalitete, nasumične ili slijedne strategije
-5. **Automatsko smanjenje kvalitete** — Neuspješnim proxy poslužiteljima smanjuje se ocjena kvalitete; ispod praga → označavaju se kao neaktivni
+1. **Sinkronizacija** — OmniRoute dohvaća potvrđene proxy-je iz 1proxy API
+2. **Store** — Proxiji se spremaju u istu `proxy_registry` tablicu sa `source = 'oneproxy'`
+3. **Filter** — Filtriraj prema protokolu, zemlji, ocjeni kvalitete
+4. **Rotirati** — Odaberite najbolji proxy koristeći kvalitetne, nasumične ili sekvencijalne strategije
+5. **Auto-degradirati** — Neuspješnim proxyjima smanjuje se ocjena kvalitete; ispod praga → označen kao neaktivan
 
-### Sinkronizacija proxy poslužitelja
+### Sinkronizacija proxyja
 
 **Putem nadzorne ploče:**
 
-1. Idite na karticu **Postavke → 1proxy**
-2. Kliknite **„Sinkroniziraj sada”**
-3. Pregledajte statistiku: ukupan broj proxy poslužitelja, broj aktivnih, prosječnu kvalitetu i raspodjelu prema državama
+1. Idi na** Postavke → 1proxy** tab
+2. Klik** "Sinkroniziraj sada"**
+3. Pregledajte statistiku: ukupan broj proxyja, broj aktivnih, prosječna kvaliteta, analiza po zemljama
 
-**Putem API-ja:**
+**Preko API:**
 
 ```bash
-# Pokreni sinkronizaciju
+# Trigger sync
 curl -X POST http://localhost:20128/api/settings/oneproxy \
   -H "Content-Type: application/json" \
   -d '{}'
 
-# Odgovor:
+# Response:
 # { "success": true, "added": 127, "updated": 45, "failed": 2, "total": 172 }
 ```
 
-### Filtriranje proxy poslužitelja
+### Filtriranje proxyja
 
 ```bash
-# Filtriraj prema protokolu
+# Filter by protocol
 curl "http://localhost:20128/api/settings/oneproxy?protocol=socks5"
 
-# Filtriraj prema državi
+# Filter by country
 curl "http://localhost:20128/api/settings/oneproxy?countryCode=US"
 
-# Filtriraj prema minimalnoj ocjeni kvalitete
+# Filter by minimum quality score
 curl "http://localhost:20128/api/settings/oneproxy?minQuality=80"
 
-# Kombiniraj filtre
+# Combine filters
 curl "http://localhost:20128/api/settings/oneproxy?protocol=http&countryCode=DE&minQuality=70"
 ```
 
-### Ocjene kvalitete proxy poslužitelja
+### Proxy ocjene kvalitete
 
-Svaki proxy poslužitelj 1proxy sadrži metapodatke:
+Svaki 1proxy proxy dolazi s metapodacima:
 
-| Polje           | Opis                                          |
-| --------------- | --------------------------------------------- |
-| `qualityScore`  | Ocjena od 0 do 100 na temelju provjere 1proxy |
-| `latencyMs`     | Izmjerena mrežna latencija                    |
-| `anonymity`     | `transparent`, `anonymous` ili `elite`        |
-| `googleAccess`  | Može li proxy pristupiti Googleovim uslugama  |
-| `countryCode`   | Dvoslovna ISO oznaka države                   |
-| `lastValidated` | Vremenska oznaka posljednje provjere          |
+| Polje           | Opis                                     |
+| --------------- | ---------------------------------------- |
+| `qualityScore`  | Ocjena 0-100 iz 1proxy provjere          |
+| `latencyMs`     | Izmjerena latencija mreže                |
+| `anonymity`     | `transparent`, `anonymous` ili `elite`   |
+| `googleAccess`  | Može li proxy pristupiti Google uslugama |
+| `countryCode`   | Dvoslovni ISO kod zemlje                 |
+| `lastValidated` | Vremenska oznaka zadnje provjere         |
 
 Ocjene kvalitete dinamički se prilagođavaju:
 
-- **Neuspješni zahtjevi** smanjuju ocjenu za 10 bodova
-- **Ocjena padne na ≤10** → proxy se označava kao `inactive`
-- Neaktivni proxy poslužitelji isključeni su iz rotacije
+- **Neuspjeli zahtjevi** smanjiti rezultat za 10 bodova
+- **Rezultat pada na ≤ 10** → proxy je označen kao `inactive`
+- Neaktivni proxyji isključeni su iz rotacije
 
 ### Strategije rotacije
 
 ```bash
-# Rotacija prema kvaliteti (najbolji proxy prvi) — zadano
+# Rotate by quality (best proxy first) — default
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -H "Content-Type: application/json" \
   -d '{"strategy": "quality"}'
 
-# Nasumična rotacija
+# Random rotation
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -d '{"strategy": "random"}'
 
-# Slijedno (prvo onaj koji je najdavnije provjeren)
+# Sequential (least recently validated first)
 curl -X POST http://localhost:20128/api/settings/oneproxy/rotate \
   -d '{"strategy": "sequential"}'
 ```
 
 ### Prekidač strujnog kruga
 
-Sinkronizacija s platformom 1proxy ima ugrađeni prekidač strujnog kruga:
+1proxy sync ima ugrađeni prekidač:
 
-- Nakon **5 uzastopnih neuspješnih sinkronizacija** blokiraju se daljnji pokušaji sinkronizacije
-- Ponovno postavite pomoću: `resetOneproxyCircuitBreaker()` ili ponovno pokrenite poslužitelj
+- Nakon** 5 uzastopnih grešaka sinkronizacije** , daljnji pokušaji sinkronizacije su blokirani
+- Resetirajte s: `resetOneproxyCircuitBreaker()` ili ponovno pokrenite poslužitelj
 - Status sinkronizacije dostupan je na `GET /api/settings/oneproxy?action=status`
 
-### Brisanje proxy poslužitelja 1proxy
+### Brisanje 1proxy proxyja
 
 ```bash
-# Izbriši jedan proxy poslužitelj 1proxy
+# Delete a single 1proxy proxy
 curl -X DELETE "http://localhost:20128/api/settings/oneproxy?id=proxy-uuid"
 
-# Izbriši SVE proxy poslužitelje 1proxy (ručni proxy poslužitelji ostaju nepromijenjeni)
+# Clear ALL 1proxy proxies (manual proxies are untouched)
 curl -X DELETE "http://localhost:20128/api/settings/oneproxy?clearAll=1"
 ```
 
 ---
 
-## Zaobilaženje detekcije i prikrivanje
+## Anti-detekcija & Stealth
 
-OmniRoute ne usmjerava promet samo kroz proxy — čini da promet izgleda legitimno:
+OmniRoute ne usmjerava promet samo kroz proxy — on čini promet legitimnim:
 
-### Lažiranje TLS otiska
+### TLS lažiranje otisaka prstiju
 
-Koristi `wreq-js` za generiranje TLS otisaka nalik onima iz preglednika, čime zaobilazi sustave za otkrivanje botova koji označavaju TLS rukovanja koja ne potječu iz preglednika.
+Koristi `wreq-js` za generiranje TLS otisaka prstiju nalik pregledniku, zaobilazeći sustave za otkrivanje robota koji označavaju TLS rukovanja koja nisu u pregledniku.
 
-### Usklađivanje CLI otiska
+### CLI podudaranje otiska prsta
 
-**Prekidač CLI otiska** (`Postavke → Sigurnost`) mijenja redoslijed HTTP zaglavlja i polja JSON tijela kako bi odgovarali točnom potpisu izvornih CLI izvršnih datoteka (Claude Code, Codex itd.). Ovo funkcionira **povrh** proxyja:
+The**CLI Prebacivanje otiska prsta** (`Settings → Security`) mijenja redoslijed HTTP zaglavlja i JSON polja tijela kako bi odgovarala točnom potpisu izvornih CLI binarnih datoteka (Claude kod, Codex, itd.). Ovo radi** na vrhu** proxy:
 
 ```
-Vaš IP (blokiran) → IP proxyja (SAD) → API pružatelja
-                    + lažiranje TLS-a
-                    + CLI otisak
+Your IP (blocked) → Proxy IP (US) → Provider API
+                    + TLS spoof
+                    + CLI fingerprint
 ```
 
-Istodobno dobivate i **maskiranje IP adrese** i **autentičnost zahtjeva**.
+Dobivate oboje**IP maskiranje** i** zatražiti autentičnost** istovremeno.
 
-### Očuvanje IP adrese proxyja
+### Proxy IP očuvanje
 
-Oznake označene bojama na nadzornoj ploči prikazuju koja je razina proxyja aktivna:
+Značke označene bojama na nadzornoj ploči pokazuju koja je proxy razina aktivna:
 
-| Oznaka | Razina    | Značenje                                       |
-| ------ | --------- | ---------------------------------------------- |
-| 🟢     | Globalna  | Sav promet prolazi kroz ovaj proxy             |
-| 🟡     | Pružatelj | Samo promet ovog pružatelja prolazi kroz proxy |
-| 🔵     | Veza      | Ovaj konkretni ključ/račun koristi ovaj proxy  |
+| Značka | Razina   | Značenje                                       |
+| ------ | -------- | ---------------------------------------------- |
+| 🟢     | Globalno | Sav promet ide kroz ovaj proxy                 |
+| 🟡     | Davatelj | Proxy je samo promet ovog pružatelja usluga    |
+| 🔵     | Veza     | Ovaj specifični key/account koristi ovaj proxy |
 
-Oznaka također prikazuje razriješenu IP adresu proxyja radi provjere.
+Značka također prikazuje riješeni proxy IP za provjeru.
 
 ---
 
